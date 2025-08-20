@@ -1,0 +1,3035 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TIMES COMPUTERS - Secure Cyber Café Management System</title>
+    <style>
+        :root {
+            --neon-blue: #0ff0fc;
+            --neon-pink: #ff00ff;
+            --neon-green: #00ff00;
+            --neon-purple: #9d00ff;
+            --dark-bg: #0a0a20;
+            --darker-bg: #050510;
+            --text-light: rgba(255, 255, 255, 0.9);
+            --text-muted: rgba(255, 255, 255, 0.6);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: var(--dark-bg);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(15, 240, 252, 0.1) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(255, 0, 255, 0.1) 0%, transparent 20%);
+            overflow-x: hidden;
+        }
+        
+        .wrapper {
+            width: 90%;
+            max-width: 1400px;
+            background-color: var(--darker-bg);
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(15, 240, 252, 0.3),
+                        0 0 40px rgba(255, 0, 255, 0.2);
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid var(--neon-blue);
+            min-height: 90vh;
+        }
+        
+        .wrapper::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(
+                to bottom right,
+                transparent,
+                transparent,
+                transparent,
+                var(--neon-purple),
+                transparent,
+                transparent,
+                transparent
+            );
+            transform: rotate(30deg);
+            animation: shine 6s infinite linear;
+            opacity: 0.2;
+            z-index: -1;
+        }
+        
+        @keyframes shine {
+            0% {
+                transform: rotate(30deg) translate(-10%, -10%);
+            }
+            100% {
+                transform: rotate(30deg) translate(10%, 10%);
+            }
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+        
+        .logo {
+            font-size: 2.5rem;
+            font-weight: bold;
+            background: linear-gradient(to right, var(--neon-blue), var(--neon-pink));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 10px rgba(15, 240, 252, 0.5),
+                         0 0 20px rgba(255, 0, 255, 0.3);
+            margin-bottom: 1rem;
+        }
+        
+        .subtitle {
+            color: var(--text-muted);
+            margin-bottom: 1.5rem;
+        }
+        
+        .security-alert {
+            background-color: rgba(255, 0, 0, 0.2);
+            border-left: 4px solid red;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 0.8; }
+            50% { opacity: 1; }
+            100% { opacity: 0.8; }
+        }
+        
+        .security-alert i {
+            color: red;
+            font-size: 1.5rem;
+        }
+        
+        .form-container {
+            display: none;
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .form-container.active {
+            display: block;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--neon-blue);
+            font-weight: 500;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 5px;
+            color: white;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: var(--neon-blue);
+            box-shadow: 0 0 10px rgba(15, 240, 252, 0.3);
+            background-color: rgba(15, 240, 252, 0.05);
+        }
+        
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 5px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .btn-primary {
+            background-color: var(--neon-blue);
+            color: var(--dark-bg);
+            box-shadow: 0 0 10px rgba(15, 240, 252, 0.5);
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--neon-pink);
+            box-shadow: 0 0 15px rgba(255, 0, 255, 0.6);
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background-color: transparent;
+            color: var(--neon-green);
+            border: 1px solid var(--neon-green);
+        }
+        
+        .btn-secondary:hover {
+            background-color: rgba(0, 255, 0, 0.1);
+            box-shadow: 0 0 10px rgba(0, 255, 0, 0.3);
+        }
+        
+        .btn-danger {
+            background-color: transparent;
+            color: #ff5555;
+            border: 1px solid #ff5555;
+        }
+        
+        .btn-danger:hover {
+            background-color: rgba(255, 0, 0, 0.1);
+            box-shadow: 0 0 10px rgba(255, 0, 0, 0.3);
+        }
+        
+        .form-footer {
+            margin-top: 1.5rem;
+            text-align: center;
+            color: var(--text-muted);
+        }
+        
+        .form-footer a {
+            color: var(--neon-blue);
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+        
+        .form-footer a:hover {
+            color: var(--neon-pink);
+            text-decoration: underline;
+        }
+        
+        .nav-tabs {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .nav-tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            color: var(--text-muted);
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+        
+        .nav-tab.active {
+            color: var(--neon-blue);
+            border-bottom-color: var(--neon-blue);
+        }
+        
+        .nav-tab:hover:not(.active) {
+            color: var(--neon-pink);
+            border-bottom-color: var(--neon-pink);
+        }
+        
+        .home-container, .admin-container, .customer-container {
+            display: none;
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        .home-container.active, .admin-container.active, .customer-container.active {
+            display: block;
+        }
+        
+        .welcome-message {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        .welcome-message h2 {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(to right, var(--neon-blue), var(--neon-pink));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .feature-card {
+            background-color: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+            border-color: var(--neon-blue);
+        }
+        
+        .feature-card i {
+            font-size: 2rem;
+            color: var(--neon-blue);
+            margin-bottom: 1rem;
+            display: inline-block;
+        }
+        
+        .feature-card h3 {
+            margin-bottom: 0.5rem;
+            color: var(--neon-pink);
+        }
+        
+        .logout-btn {
+            display: block;
+            margin: 2rem auto 0;
+            padding: 10px 20px;
+            background-color: rgba(255, 0, 0, 0.2);
+            color: #ff5555;
+            border: 1px solid #ff5555;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .logout-btn:hover {
+            background-color: rgba(255, 0, 0, 0.3);
+            box-shadow: 0 0 10px rgba(255, 0, 0, 0.3);
+        }
+        
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .admin-title {
+            font-size: 1.8rem;
+            color: var(--neon-pink);
+        }
+        
+        .admin-nav {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .admin-section {
+            margin-bottom: 3rem;
+        }
+        
+        .admin-section h3 {
+            margin-bottom: 1rem;
+            color: var(--neon-blue);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 0.5rem;
+        }
+        
+        .user-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 1.5rem;
+        }
+        
+        .user-table th, .user-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .user-table th {
+            background-color: rgba(15, 240, 252, 0.1);
+            color: var(--neon-blue);
+        }
+        
+        .user-table tr:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        .status-active {
+            background-color: rgba(0, 255, 0, 0.2);
+            color: var(--neon-green);
+        }
+        
+        .status-inactive {
+            background-color: rgba(255, 0, 0, 0.2);
+            color: #ff5555;
+        }
+        
+        .action-btn {
+            padding: 5px 10px;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+            margin-right: 5px;
+        }
+        
+        .btn-edit {
+            background-color: rgba(15, 240, 252, 0.1);
+            color: var(--neon-blue);
+            border: 1px solid var(--neon-blue);
+        }
+        
+        .btn-edit:hover {
+            background-color: rgba(15, 240, 252, 0.2);
+        }
+        
+        .btn-delete {
+            background-color: rgba(255, 0, 0, 0.1);
+            color: #ff5555;
+            border: 1px solid #ff5555;
+        }
+        
+        .btn-delete:hover {
+            background-color: rgba(255, 0, 0, 0.2);
+        }
+        
+        .btn-view {
+            background-color: rgba(0, 255, 0, 0.1);
+            color: var(--neon-green);
+            border: 1px solid var(--neon-green);
+        }
+        
+        .btn-view:hover {
+            background-color: rgba(0, 255, 0, 0.2);
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background-color: var(--darker-bg);
+            border-radius: 8px;
+            padding: 2rem;
+            width: 90%;
+            max-width: 600px;
+            border: 1px solid var(--neon-blue);
+            box-shadow: 0 0 20px rgba(15, 240, 252, 0.5);
+            position: relative;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 1.5rem;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+        
+        .close-modal:hover {
+            color: var(--neon-pink);
+        }
+        
+        .modal-title {
+            margin-bottom: 1.5rem;
+            color: var(--neon-blue);
+            font-size: 1.5rem;
+        }
+        
+        .alert {
+            padding: 1rem;
+            border-radius: 5px;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .alert-success {
+            background-color: rgba(0, 255, 0, 0.1);
+            border-left: 4px solid var(--neon-green);
+            color: var(--neon-green);
+        }
+        
+        .alert-error {
+            background-color: rgba(255, 0, 0, 0.1);
+            border-left: 4px solid #ff5555;
+            color: #ff5555;
+        }
+        
+        .alert-warning {
+            background-color: rgba(255, 165, 0, 0.1);
+            border-left: 4px solid orange;
+            color: orange;
+        }
+        
+        .alert i {
+            font-size: 1.2rem;
+        }
+        
+        .phishing-warning {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: rgba(255, 0, 0, 0.2);
+            border-left: 4px solid red;
+            padding: 1rem;
+            border-radius: 5px;
+            max-width: 300px;
+            display: none;
+            animation: slideIn 0.5s ease-out;
+            z-index: 100;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        .phishing-warning.active {
+            display: block;
+        }
+        
+        .phishing-warning h4 {
+            margin-bottom: 0.5rem;
+            color: red;
+        }
+        
+        .phishing-warning p {
+            font-size: 0.9rem;
+        }
+        
+        .logo-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .logo-item {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 60px;
+            background-color: rgba(255, 255, 255, 0.05);
+            border-radius: 5px;
+            color: var(--neon-blue);
+            font-size: 1.5rem;
+            transition: all 0.3s ease;
+        }
+        
+        .logo-item:hover {
+            background-color: rgba(15, 240, 252, 0.1);
+            transform: scale(1.05);
+        }
+        
+        /* Customer Dashboard Styles */
+        .customer-dashboard {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            gap: 2rem;
+        }
+        
+        .customer-sidebar {
+            background-color: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            padding: 1.5rem;
+            height: fit-content;
+        }
+        
+        .customer-profile {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .profile-pic {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background-color: rgba(15, 240, 252, 0.1);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0 auto 1rem;
+            font-size: 2rem;
+            color: var(--neon-blue);
+        }
+        
+        .customer-menu {
+            list-style: none;
+        }
+        
+        .customer-menu li {
+            margin-bottom: 0.5rem;
+        }
+        
+        .customer-menu a {
+            display: block;
+            padding: 10px;
+            color: var(--text-light);
+            text-decoration: none;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+        }
+        
+        .customer-menu a:hover, .customer-menu a.active {
+            background-color: rgba(15, 240, 252, 0.1);
+            color: var(--neon-blue);
+        }
+        
+        .customer-menu a i {
+            margin-right: 10px;
+        }
+        
+        .customer-content {
+            background-color: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            padding: 1.5rem;
+        }
+        
+        .content-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .content-title {
+            font-size: 1.5rem;
+            color: var(--neon-blue);
+        }
+        
+        .announcement-card {
+            background-color: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-left: 4px solid var(--neon-pink);
+        }
+        
+        .announcement-title {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--neon-pink);
+        }
+        
+        .announcement-date {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+        }
+        
+        .file-card {
+            background-color: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .file-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .file-icon {
+            font-size: 1.5rem;
+            color: var(--neon-blue);
+        }
+        
+        .file-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .file-upload-area {
+            border: 2px dashed rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            padding: 2rem;
+            text-align: center;
+            margin-bottom: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .file-upload-area:hover {
+            border-color: var(--neon-blue);
+            background-color: rgba(15, 240, 252, 0.05);
+        }
+        
+        .file-upload-area i {
+            font-size: 2rem;
+            color: var(--neon-blue);
+            margin-bottom: 1rem;
+        }
+        
+        .session-card {
+            background-color: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .session-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+        
+        .session-title {
+            font-weight: 600;
+            color: var(--neon-blue);
+        }
+        
+        .session-duration {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+        
+        .session-details {
+            font-size: 0.9rem;
+            color: var(--text-light);
+        }
+        
+        /* Admin Dashboard Enhancements */
+        .admin-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .stat-card {
+            background-color: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            padding: 1.5rem;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(to right, var(--neon-blue), var(--neon-pink));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .stat-label {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+        
+        .print-btn {
+            background-color: rgba(15, 240, 252, 0.1);
+            color: var(--neon-blue);
+            border: 1px solid var(--neon-blue);
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 1rem;
+        }
+        
+        .print-btn:hover {
+            background-color: rgba(15, 240, 252, 0.2);
+        }
+        
+        /* Responsive Styles */
+        @media (max-width: 1024px) {
+            .customer-dashboard {
+                grid-template-columns: 1fr;
+            }
+            
+            .customer-sidebar {
+                order: 2;
+            }
+            
+            .customer-content {
+                order: 1;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .logo-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .features {
+                grid-template-columns: 1fr;
+            }
+            
+            .wrapper {
+                width: 95%;
+                padding: 1.5rem;
+            }
+            
+            .admin-stats {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .admin-stats {
+                grid-template-columns: 1fr;
+            }
+            
+            .nav-tabs {
+                flex-direction: column;
+            }
+            
+            .nav-tab {
+                text-align: center;
+                border-bottom: none;
+                border-left: 3px solid transparent;
+            }
+            
+            .nav-tab.active {
+                border-bottom: none;
+                border-left: 3px solid var(--neon-blue);
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    <!-- Main Wrapper -->
+    <div class="wrapper">
+        <!-- Phishing Warning (will show when phishing detected) -->
+        <div class="phishing-warning" id="phishingWarning">
+            <h4><i class="fas fa-exclamation-triangle"></i> Phishing Warning!</h4>
+            <p>This link appears suspicious. Please verify the URL before proceeding.</p>
+        </div>
+        
+        <!-- Alert Container -->
+        <div id="alertContainer"></div>
+        
+        <!-- Authentication Section (shown by default) -->
+        <div id="authSection">
+            <div class="header">
+                <div class="logo">TIMES COMPUTERS</div>
+                <div class="subtitle">Secure Cyber Café Management System</div>
+            </div>
+            
+            <div class="security-alert">
+                <i class="fas fa-shield-alt"></i>
+                <div>
+                    <strong>Security Notice:</strong> Always verify URLs before entering credentials. 
+                    Times Computers will never ask for your password via email or phone.
+                </div>
+            </div>
+            
+            <div class="nav-tabs">
+                <div class="nav-tab active" data-tab="login">Login</div>
+                <div class="nav-tab" data-tab="register">Register</div>
+                <div class="nav-tab" data-tab="forgot">Forgot Password</div>
+            </div>
+            
+            <!-- Login Form -->
+            <div class="form-container active" id="loginForm">
+                <form id="loginFormElement">
+                    <div class="form-group">
+                        <label for="loginEmail">Email Address</label>
+                        <input type="email" class="form-control" id="loginEmail" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="loginPassword">Password</label>
+                        <input type="password" class="form-control" id="loginPassword" required>
+                    </div>
+                    <div class="form-group">
+                        <button type="submit" class="btn btn-primary">Login</button>
+                    </div>
+                </form>
+                <div class="form-footer">
+                    <p>First time user? <a href="#" id="showRegister">Create an account</a></p>
+                </div>
+            </div>
+            
+            <!-- Registration Form -->
+            <div class="form-container" id="registerForm">
+                <form id="registerFormElement">
+                    <div class="form-group">
+                        <label for="regName">Full Name</label>
+                        <input type="text" class="form-control" id="regName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="regEmail">Email Address</label>
+                        <input type="email" class="form-control" id="regEmail" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="regPhone">Phone Number</label>
+                        <input type="tel" class="form-control" id="regPhone" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="regRegNumber">Registration Number</label>
+                        <input type="text" class="form-control" id="regRegNumber" required>
+                        <small style="color: var(--text-muted);">Provided by admin during account creation</small>
+                    </div>
+                    <div class="form-group">
+                        <label for="regPassword">Password</label>
+                        <input type="password" class="form-control" id="regPassword" required>
+                        <small style="color: var(--text-muted);">Must be at least 8 characters with numbers and special characters</small>
+                    </div>
+                    <div class="form-group">
+                        <label for="regConfirmPassword">Confirm Password</label>
+                        <input type="password" class="form-control" id="regConfirmPassword" required>
+                    </div>
+                    <div class="form-group">
+                        <button type="submit" class="btn btn-primary">Register</button>
+                    </div>
+                </form>
+                <div class="form-footer">
+                    <p>Already have an account? <a href="#" id="showLogin">Login here</a></p>
+                </div>
+            </div>
+            
+            <!-- Forgot Password Form -->
+            <div class="form-container" id="forgotForm">
+                <form id="forgotFormElement">
+                    <div class="form-group">
+                        <label for="forgotEmail">Email Address</label>
+                        <input type="email" class="form-control" id="forgotEmail" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="forgotRegNumber">Registration Number</label>
+                        <input type="text" class="form-control" id="forgotRegNumber" required>
+                    </div>
+                    <div class="form-group">
+                        <button type="submit" class="btn btn-primary">Reset Password</button>
+                    </div>
+                </form>
+                <div class="form-footer">
+                    <p>Remember your password? <a href="#" id="showLogin2">Login here</a></p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Home Page (shown after successful login) -->
+        <div class="home-container" id="homePage">
+            <div class="welcome-message">
+                <h2>Welcome to Times Computers</h2>
+                <p>Secure cyber cafe services at your fingertips</p>
+            </div>
+            
+            <div class="features">
+                <div class="feature-card" id="customerDashboardBtn">
+                    <i class="fas fa-user"></i>
+                    <h3>Customer Dashboard</h3>
+                    <p>Access your personal dashboard with all services and announcements.</p>
+                </div>
+                <div class="feature-card" id="fileStorageBtn">
+                    <i class="fas fa-folder"></i>
+                    <h3>File Storage</h3>
+                    <p>Securely store, upload and download your important files.</p>
+                </div>
+                <div class="feature-card" id="printServicesBtn">
+                    <i class="fas fa-print"></i>
+                    <h3>Print Services</h3>
+                    <p>Upload documents for printing and manage your print jobs.</p>
+                </div>
+                <div class="feature-card" id="adminFeatureCard">
+                    <i class="fas fa-user-shield"></i>
+                    <h3>Admin Access</h3>
+                    <p>Click the button below to access admin functions (authorized personnel only).</p>
+                    <button class="btn btn-secondary" id="adminAccessBtn" style="margin-top: 1rem;">Admin Panel</button>
+                </div>
+            </div>
+            
+            <button class="logout-btn" id="logoutBtn">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </button>
+        </div>
+        
+        <!-- Customer Dashboard -->
+        <div class="customer-container" id="customerDashboard">
+            <div class="customer-dashboard">
+                <div class="customer-sidebar">
+                    <div class="customer-profile">
+                        <div class="profile-pic" id="customerProfilePic">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <h3 id="customerName">John Doe</h3>
+                        <p id="customerEmail">john@example.com</p>
+                        <p id="customerRegNumber">REG-001234</p>
+                    </div>
+                    
+                    <ul class="customer-menu">
+                        <li><a href="#" class="active" id="dashboardLink"><i class="fas fa-home"></i> Dashboard</a></li>
+                        <li><a href="#" id="announcementsLink"><i class="fas fa-bullhorn"></i> Announcements</a></li>
+                        <li><a href="#" id="filesLink"><i class="fas fa-folder"></i> My Files</a></li>
+                        <li><a href="#" id="printLink"><i class="fas fa-print"></i> Print Services</a></li>
+                        <li><a href="#" id="sessionsLink"><i class="fas fa-clock"></i> Session History</a></li>
+                        <li><a href="#" id="settingsLink"><i class="fas fa-cog"></i> Settings</a></li>
+                    </ul>
+                </div>
+                
+                <div class="customer-content">
+                    <!-- Dashboard Content -->
+                    <div id="dashboardContent">
+                        <div class="content-header">
+                            <h3 class="content-title">Dashboard</h3>
+                            <div id="currentTime"></div>
+                        </div>
+                        
+                        <div class="features">
+                            <div class="feature-card" id="quickFileUpload">
+                                <i class="fas fa-upload"></i>
+                                <h3>Quick File Upload</h3>
+                                <p>Upload files for storage or printing</p>
+                            </div>
+                            <div class="feature-card" id="quickPrint">
+                                <i class="fas fa-print"></i>
+                                <h3>Quick Print</h3>
+                                <p>Print documents directly</p>
+                            </div>
+                            <div class="feature-card" id="viewAnnouncements">
+                                <i class="fas fa-bullhorn"></i>
+                                <h3>View Announcements</h3>
+                                <p>Check latest updates</p>
+                            </div>
+                        </div>
+                        
+                        <div class="admin-section">
+                            <h3>Recent Announcements</h3>
+                            <div id="recentAnnouncements">
+                                <!-- Announcements will be loaded here -->
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Announcements Content -->
+                    <div id="announcementsContent" style="display: none;">
+                        <div class="content-header">
+                            <h3 class="content-title">Announcements</h3>
+                        </div>
+                        
+                        <div id="allAnnouncements">
+                            <!-- All announcements will be loaded here -->
+                        </div>
+                    </div>
+                    
+                    <!-- Files Content -->
+                    <div id="filesContent" style="display: none;">
+                        <div class="content-header">
+                            <h3 class="content-title">My Files</h3>
+                            <button class="btn btn-primary" id="uploadFileBtn">
+                                <i class="fas fa-upload"></i> Upload File
+                            </button>
+                        </div>
+                        
+                        <div class="file-upload-area" id="fileUploadArea" style="display: none;">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <p>Drag and drop files here or click to browse</p>
+                            <input type="file" id="fileInput" style="display: none;">
+                            <button class="btn btn-secondary" id="browseFilesBtn" style="margin-top: 1rem;">
+                                Browse Files
+                            </button>
+                            <div id="uploadProgress" style="margin-top: 1rem; display: none;">
+                                <progress value="0" max="100" style="width: 100%;"></progress>
+                                <p id="uploadStatus" style="text-align: center; margin-top: 0.5rem;"></p>
+                            </div>
+                        </div>
+                        
+                        <div id="filesList">
+                            <!-- Files will be loaded here -->
+                        </div>
+                    </div>
+                    
+                    <!-- Print Services Content -->
+                    <div id="printContent" style="display: none;">
+                        <div class="content-header">
+                            <h3 class="content-title">Print Services</h3>
+                            <button class="btn btn-primary" id="uploadForPrintBtn">
+                                <i class="fas fa-upload"></i> Upload for Printing
+                            </button>
+                        </div>
+                        
+                        <div class="file-upload-area" id="printUploadArea" style="display: none;">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <p>Drag and drop files here or click to browse</p>
+                            <input type="file" id="printFileInput" style="display: none;">
+                            <button class="btn btn-secondary" id="browsePrintFilesBtn" style="margin-top: 1rem;">
+                                Browse Files
+                            </button>
+                            <div class="form-group" style="margin-top: 1rem;">
+                                <label for="printCopies">Number of Copies</label>
+                                <input type="number" class="form-control" id="printCopies" min="1" value="1">
+                            </div>
+                            <div id="printUploadProgress" style="margin-top: 1rem; display: none;">
+                                <progress value="0" max="100" style="width: 100%;"></progress>
+                                <p id="printUploadStatus" style="text-align: center; margin-top: 0.5rem;"></p>
+                            </div>
+                        </div>
+                        
+                        <div id="printJobsList">
+                            <!-- Print jobs will be loaded here -->
+                        </div>
+                    </div>
+                    
+                    <!-- Session History Content -->
+                    <div id="sessionsContent" style="display: none;">
+                        <div class="content-header">
+                            <h3 class="content-title">Session History</h3>
+                        </div>
+                        
+                        <div id="sessionsList">
+                            <!-- Sessions will be loaded here -->
+                        </div>
+                    </div>
+                    
+                    <!-- Settings Content -->
+                    <div id="settingsContent" style="display: none;">
+                        <div class="content-header">
+                            <h3 class="content-title">Account Settings</h3>
+                        </div>
+                        
+                        <form id="settingsForm">
+                            <div class="form-group">
+                                <label for="settingsName">Full Name</label>
+                                <input type="text" class="form-control" id="settingsName" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="settingsEmail">Email Address</label>
+                                <input type="email" class="form-control" id="settingsEmail" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="settingsPhone">Phone Number</label>
+                                <input type="tel" class="form-control" id="settingsPhone" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="settingsRegNumber">Registration Number</label>
+                                <input type="text" class="form-control" id="settingsRegNumber" disabled>
+                            </div>
+                            <div class="form-group">
+                                <button type="button" class="btn btn-secondary" id="changePasswordBtn">
+                                    Change Password
+                                </button>
+                            </div>
+                            <div class="form-group" id="passwordChangeForm" style="display: none;">
+                                <label for="currentPassword">Current Password</label>
+                                <input type="password" class="form-control" id="currentPassword">
+                                <label for="newPassword">New Password</label>
+                                <input type="password" class="form-control" id="newPassword">
+                                <label for="confirmNewPassword">Confirm New Password</label>
+                                <input type="password" class="form-control" id="confirmNewPassword">
+                                <button type="button" class="btn btn-primary" id="savePasswordBtn" style="margin-top: 1rem;">
+                                    Save Password
+                                </button>
+                            </div>
+                            <div class="form-group">
+                                <button type="submit" class="btn btn-primary">Save Changes</button>
+                            </div>
+                        </form>
+                    </div>
+                    
+                    <button class="logout-btn" id="customerLogoutBtn">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Admin Panel (shown when admin button clicked) -->
+        <div class="admin-container" id="adminPanel">
+            <div class="admin-header">
+                <h2 class="admin-title">Admin Dashboard</h2>
+                <div class="admin-nav">
+                    <button class="btn btn-secondary" id="backToHome">
+                        <i class="fas fa-arrow-left"></i> Back to Home
+                    </button>
+                    <button class="logout-btn" id="adminLogoutBtn">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Admin Stats -->
+            <div class="admin-stats">
+                <div class="stat-card">
+                    <div class="stat-value" id="totalUsers">0</div>
+                    <div class="stat-label">Total Users</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="activeSessions">0</div>
+                    <div class="stat-label">Active Sessions</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="pendingPrints">0</div>
+                    <div class="stat-label">Pending Prints</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="storageUsed">0MB</div>
+                    <div class="stat-label">Storage Used</div>
+                </div>
+            </div>
+            
+            <!-- Logo Grid (8 logos as requested) -->
+            <div class="logo-grid">
+                <div class="logo-item"><i class="fas fa-shield-alt"></i></div>
+                <div class="logo-item"><i class="fas fa-user-lock"></i></div>
+                <div class="logo-item"><i class="fas fa-key"></i></div>
+                <div class="logo-item"><i class="fas fa-lock"></i></div>
+                <div class="logo-item"><i class="fas fa-fingerprint"></i></div>
+                <div class="logo-item"><i class="fas fa-eye-slash"></i></div>
+                <div class="logo-item"><i class="fas fa-code"></i></div>
+                <div class="logo-item"><i class="fas fa-server"></i></div>
+            </div>
+            
+            <div class="admin-section">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <h3>User Management</h3>
+                    <div>
+                        <button class="print-btn" id="printUsersBtn">
+                            <i class="fas fa-print"></i> Print List
+                        </button>
+                        <button class="btn btn-primary" id="addUserBtn">
+                            <i class="fas fa-plus"></i> Add New User
+                        </button>
+                    </div>
+                </div>
+                <table class="user-table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Reg Number</th>
+                            <th>Last Login</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="userTableBody">
+                        <!-- Users will be populated here by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="admin-section">
+                <h3>Password Reset Requests</h3>
+                <table class="user-table">
+                    <thead>
+                        <tr>
+                            <th>Request ID</th>
+                            <th>User</th>
+                            <th>Reg Number</th>
+                            <th>Request Date</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="resetRequestsTable">
+                        <!-- Reset requests will be populated here by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="admin-section">
+                <h3>Announcements</h3>
+                <div class="form-group">
+                    <label for="announcementTitle">Title</label>
+                    <input type="text" class="form-control" id="announcementTitle">
+                </div>
+                <div class="form-group">
+                    <label for="announcementMessage">Message</label>
+                    <textarea class="form-control" id="announcementMessage" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="announcementRecipient">Recipient</label>
+                    <select class="form-control" id="announcementRecipient">
+                        <option value="all">All Users</option>
+                        <option value="specific">Specific User</option>
+                    </select>
+                </div>
+                <div class="form-group" id="specificUserGroup" style="display: none;">
+                    <label for="specificUser">Select User</label>
+                    <select class="form-control" id="specificUser">
+                        <!-- Users will be populated here -->
+                    </select>
+                </div>
+                <button class="btn btn-primary" id="sendAnnouncementBtn">
+                    <i class="fas fa-paper-plane"></i> Send Announcement
+                </button>
+                
+                <h4 style="margin-top: 2rem;">Recent Announcements</h4>
+                <div id="adminAnnouncementsList">
+                    <!-- Announcements will be loaded here -->
+                </div>
+            </div>
+            
+            <div class="admin-section">
+                <h3>Print Jobs Management</h3>
+                <table class="user-table">
+                    <thead>
+                        <tr>
+                            <th>Job ID</th>
+                            <th>User</th>
+                            <th>File Name</th>
+                            <th>Copies</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="printJobsTable">
+                        <!-- Print jobs will be populated here -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="admin-section">
+                <h3>Security Settings</h3>
+                <div class="form-group">
+                    <label>Phishing Protection Level</label>
+                    <select class="form-control" id="phishingLevel">
+                        <option value="high">High (Strict)</option>
+                        <option value="medium" selected>Medium (Recommended)</option>
+                        <option value="low">Low (Permissive)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Session Timeout</label>
+                    <select class="form-control" id="sessionTimeout">
+                        <option value="15">15 minutes</option>
+                        <option value="30" selected>30 minutes</option>
+                        <option value="60">60 minutes</option>
+                        <option value="120">2 hours</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Password Policy</label>
+                    <select class="form-control" id="passwordPolicy">
+                        <option value="basic">Basic (8 characters)</option>
+                        <option value="medium" selected>Medium (8 chars with numbers)</option>
+                        <option value="strong">Strong (12 chars with numbers and special chars)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <div class="form-check" style="display: flex; align-items: center; gap: 10px;">
+                        <input type="checkbox" class="form-check-input" id="enable2fa">
+                        <label class="form-check-label" for="enable2fa">Enable Two-Factor Authentication for Admins</label>
+                    </div>
+                </div>
+                <button class="btn btn-primary" id="saveSettingsBtn">
+                    <i class="fas fa-save"></i> Save Settings
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Add User Modal -->
+    <div class="modal" id="addUserModal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h3 class="modal-title">Add New User</h3>
+            <form id="addUserForm">
+                <div class="form-group">
+                    <label for="newUserName">Full Name</label>
+                    <input type="text" class="form-control" id="newUserName" required>
+                </div>
+                <div class="form-group">
+                    <label for="newUserEmail">Email Address</label>
+                    <input type="email" class="form-control" id="newUserEmail" required>
+                </div>
+                <div class="form-group">
+                    <label for="newUserPhone">Phone Number</label>
+                    <input type="tel" class="form-control" id="newUserPhone" required>
+                </div>
+                <div class="form-group">
+                    <label for="newUserRegNumber">Registration Number</label>
+                    <input type="text" class="form-control" id="newUserRegNumber" required>
+                    <small style="color: var(--text-muted);">This will be used for password recovery</small>
+                </div>
+                <div class="form-group">
+                    <label for="newUserRole">User Role</label>
+                    <select class="form-control" id="newUserRole" required>
+                        <option value="customer">Customer</option>
+                        <option value="admin">Admin</option>
+                        <option value="staff">Staff</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <button type="submit" class="btn btn-primary">Create User</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Reset Password Modal -->
+    <div class="modal" id="resetPasswordModal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h3 class="modal-title">Reset User Password</h3>
+            <form id="resetPasswordForm">
+                <input type="hidden" id="resetUserId">
+                <div class="form-group">
+                    <label for="newPassword">New Password</label>
+                    <input type="password" class="form-control" id="newPassword" required>
+                </div>
+                <div class="form-group">
+                    <label for="confirmNewPassword">Confirm New Password</label>
+                    <input type="password" class="form-control" id="confirmNewPassword" required>
+                </div>
+                <div class="form-group">
+                    <button type="submit" class="btn btn-primary">Reset Password</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- View User Modal -->
+    <div class="modal" id="viewUserModal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h3 class="modal-title">User Details</h3>
+            <div id="userDetailsContent">
+                <!-- User details will be loaded here -->
+            </div>
+        </div>
+    </div>
+    
+    <!-- View Announcement Modal -->
+    <div class="modal" id="viewAnnouncementModal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h3 class="modal-title" id="announcementModalTitle">Announcement</h3>
+            <div id="announcementModalContent">
+                <!-- Announcement content will be loaded here -->
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Enhanced user database with more fields
+        const users = [
+            { 
+                id: 1, 
+                name: "Admin User", 
+                email: "admin@timescomputers.com", 
+                password: "Admin@123", 
+                phone: "0712345678",
+                regNumber: "ADMIN-001",
+                role: "admin", 
+                lastLogin: new Date().toISOString(), 
+                status: "active",
+                files: [],
+                printJobs: [],
+                sessions: [],
+                announcements: []
+            },
+            { 
+                id: 2, 
+                name: "John Kamau", 
+                email: "john@example.com", 
+                password: "John@123", 
+                phone: "0723456789",
+                regNumber: "CUST-001",
+                role: "customer", 
+                lastLogin: new Date(Date.now() - 86400000).toISOString(), 
+                status: "active",
+                files: [
+                    { id: 1, name: "Document.pdf", size: "2.5MB", date: new Date().toISOString(), type: "pdf" },
+                    { id: 2, name: "Image.jpg", size: "1.2MB", date: new Date(Date.now() - 86400000).toISOString(), type: "image" }
+                ],
+                printJobs: [
+                    { id: 1, fileId: 1, fileName: "Document.pdf", copies: 2, status: "completed", date: new Date(Date.now() - 86400000).toISOString() },
+                    { id: 2, fileId: 2, fileName: "Image.jpg", copies: 1, status: "pending", date: new Date().toISOString() }
+                ],
+                sessions: [
+                    { id: 1, startTime: new Date(Date.now() - 86400000).toISOString(), endTime: new Date(Date.now() - 86350000).toISOString(), duration: "50 min" },
+                    { id: 2, startTime: new Date(Date.now() - 172800000).toISOString(), endTime: new Date(Date.now() - 172740000).toISOString(), duration: "1 hour" }
+                ],
+                announcements: [
+                    { id: 1, title: "System Maintenance", content: "The system will be down for maintenance on Saturday.", date: new Date(Date.now() - 172800000).toISOString(), read: true },
+                    { id: 2, title: "New Features", content: "We've added file storage to your account.", date: new Date().toISOString(), read: false }
+                ]
+            },
+            { 
+                id: 3, 
+                name: "Jane Moraa", 
+                email: "jane@example.com", 
+                password: "Jane@123", 
+                phone: "0734567890",
+                regNumber: "CUST-002",
+                role: "customer", 
+                lastLogin: new Date(Date.now() - 259200000).toISOString(), 
+                status: "inactive",
+                files: [],
+                printJobs: [],
+                sessions: [],
+                announcements: []
+            }
+        ];
+        
+        // Password reset requests
+        const resetRequests = [
+            { id: 1, userId: 2, userName: "John Kamau", userReg: "CUST-001", requestDate: new Date().toISOString(), status: "pending" },
+            { id: 2, userId: 3, userName: "Jane Moraa", userReg: "CUST-002", requestDate: new Date(Date.now() - 86400000).toISOString(), status: "completed" }
+        ];
+        
+        // Announcements
+        const announcements = [
+            { id: 1, title: "System Maintenance", content: "The system will be down for maintenance on Saturday.", date: new Date(Date.now() - 172800000).toISOString(), recipient: "all", recipientId: null },
+            { id: 2, title: "New Features", content: "We've added file storage to your account.", date: new Date().toISOString(), recipient: "all", recipientId: null },
+            { id: 3, title: "Your Print Job", content: "Your print job #2 is ready for collection.", date: new Date().toISOString(), recipient: "specific", recipientId: 2 }
+        ];
+        
+        // Print jobs
+        const allPrintJobs = [
+            { id: 1, userId: 2, userName: "John Kamau", fileId: 1, fileName: "Document.pdf", copies: 2, status: "completed", date: new Date(Date.now() - 86400000).toISOString() },
+            { id: 2, userId: 2, userName: "John Kamau", fileId: 2, fileName: "Image.jpg", copies: 1, status: "pending", date: new Date().toISOString() },
+            { id: 3, userId: 3, userName: "Jane Moraa", fileId: 3, fileName: "Report.docx", copies: 3, status: "pending", date: new Date(Date.now() - 43200000).toISOString() }
+        ];
+        
+        // Current session
+        let currentUser = null;
+        let currentPage = 'dashboard';
+        
+        // DOM Elements
+        const authSection = document.getElementById('authSection');
+        const homePage = document.getElementById('homePage');
+        const adminPanel = document.getElementById('adminPanel');
+        const customerDashboard = document.getElementById('customerDashboard');
+        const loginForm = document.getElementById('loginForm');
+        const registerForm = document.getElementById('registerForm');
+        const forgotForm = document.getElementById('forgotForm');
+        const loginFormElement = document.getElementById('loginFormElement');
+        const registerFormElement = document.getElementById('registerFormElement');
+        const forgotFormElement = document.getElementById('forgotFormElement');
+        const navTabs = document.querySelectorAll('.nav-tab');
+        const showRegister = document.getElementById('showRegister');
+        const showLogin = document.getElementById('showLogin');
+        const showLogin2 = document.getElementById('showLogin2');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const adminAccessBtn = document.getElementById('adminAccessBtn');
+        const adminFeatureCard = document.getElementById('adminFeatureCard');
+        const backToHome = document.getElementById('backToHome');
+        const adminLogoutBtn = document.getElementById('adminLogoutBtn');
+        const customerLogoutBtn = document.getElementById('customerLogoutBtn');
+        const userTableBody = document.getElementById('userTableBody');
+        const resetRequestsTable = document.getElementById('resetRequestsTable');
+        const addUserBtn = document.getElementById('addUserBtn');
+        const addUserModal = document.getElementById('addUserModal');
+        const closeModal = document.querySelectorAll('.close-modal');
+        const addUserForm = document.getElementById('addUserForm');
+        const resetPasswordModal = document.getElementById('resetPasswordModal');
+        const resetPasswordForm = document.getElementById('resetPasswordForm');
+        const viewUserModal = document.getElementById('viewUserModal');
+        const userDetailsContent = document.getElementById('userDetailsContent');
+        const phishingWarning = document.getElementById('phishingWarning');
+        const alertContainer = document.getElementById('alertContainer');
+        const saveSettingsBtn = document.getElementById('saveSettingsBtn');
+        const printUsersBtn = document.getElementById('printUsersBtn');
+        const announcementRecipient = document.getElementById('announcementRecipient');
+        const specificUserGroup = document.getElementById('specificUserGroup');
+        const specificUser = document.getElementById('specificUser');
+        const sendAnnouncementBtn = document.getElementById('sendAnnouncementBtn');
+        const announcementTitle = document.getElementById('announcementTitle');
+        const announcementMessage = document.getElementById('announcementMessage');
+        const adminAnnouncementsList = document.getElementById('adminAnnouncementsList');
+        const printJobsTable = document.getElementById('printJobsTable');
+        const viewAnnouncementModal = document.getElementById('viewAnnouncementModal');
+        const announcementModalTitle = document.getElementById('announcementModalTitle');
+        const announcementModalContent = document.getElementById('announcementModalContent');
+        
+        // Customer dashboard elements
+        const customerDashboardBtn = document.getElementById('customerDashboardBtn');
+        const dashboardLink = document.getElementById('dashboardLink');
+        const announcementsLink = document.getElementById('announcementsLink');
+        const filesLink = document.getElementById('filesLink');
+        const printLink = document.getElementById('printLink');
+        const sessionsLink = document.getElementById('sessionsLink');
+        const settingsLink = document.getElementById('settingsLink');
+        const dashboardContent = document.getElementById('dashboardContent');
+        const announcementsContent = document.getElementById('announcementsContent');
+        const filesContent = document.getElementById('filesContent');
+        const printContent = document.getElementById('printContent');
+        const sessionsContent = document.getElementById('sessionsContent');
+        const settingsContent = document.getElementById('settingsContent');
+        const recentAnnouncements = document.getElementById('recentAnnouncements');
+        const allAnnouncements = document.getElementById('allAnnouncements');
+        const filesList = document.getElementById('filesList');
+        const printJobsList = document.getElementById('printJobsList');
+        const sessionsList = document.getElementById('sessionsList');
+        const customerName = document.getElementById('customerName');
+        const customerEmail = document.getElementById('customerEmail');
+        const customerRegNumber = document.getElementById('customerRegNumber');
+        const customerProfilePic = document.getElementById('customerProfilePic');
+        const quickFileUpload = document.getElementById('quickFileUpload');
+        const quickPrint = document.getElementById('quickPrint');
+        const viewAnnouncements = document.getElementById('viewAnnouncements');
+        const uploadFileBtn = document.getElementById('uploadFileBtn');
+        const fileUploadArea = document.getElementById('fileUploadArea');
+        const browseFilesBtn = document.getElementById('browseFilesBtn');
+        const fileInput = document.getElementById('fileInput');
+        const uploadProgress = document.getElementById('uploadProgress');
+        const uploadStatus = document.getElementById('uploadStatus');
+        const uploadForPrintBtn = document.getElementById('uploadForPrintBtn');
+        const printUploadArea = document.getElementById('printUploadArea');
+        const browsePrintFilesBtn = document.getElementById('browsePrintFilesBtn');
+        const printFileInput = document.getElementById('printFileInput');
+        const printCopies = document.getElementById('printCopies');
+        const printUploadProgress = document.getElementById('printUploadProgress');
+        const printUploadStatus = document.getElementById('printUploadStatus');
+        const settingsForm = document.getElementById('settingsForm');
+        const changePasswordBtn = document.getElementById('changePasswordBtn');
+        const passwordChangeForm = document.getElementById('passwordChangeForm');
+        const savePasswordBtn = document.getElementById('savePasswordBtn');
+        const currentTime = document.getElementById('currentTime');
+        
+        // Admin stats
+        const totalUsers = document.getElementById('totalUsers');
+        const activeSessions = document.getElementById('activeSessions');
+        const pendingPrints = document.getElementById('pendingPrints');
+        const storageUsed = document.getElementById('storageUsed');
+        
+        // Tab switching
+        navTabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                navTabs.forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                
+                loginForm.classList.remove('active');
+                registerForm.classList.remove('active');
+                forgotForm.classList.remove('active');
+                
+                if (tab.dataset.tab === 'login') {
+                    loginForm.classList.add('active');
+                } else if (tab.dataset.tab === 'register') {
+                    registerForm.classList.add('active');
+                } else if (tab.dataset.tab === 'forgot') {
+                    forgotForm.classList.add('active');
+                }
+            });
+        });
+        
+        // Show register form
+        showRegister.addEventListener('click', (e) => {
+            e.preventDefault();
+            navTabs.forEach(t => t.classList.remove('active'));
+            document.querySelector('.nav-tab[data-tab="register"]').classList.add('active');
+            loginForm.classList.remove('active');
+            registerForm.classList.add('active');
+        });
+        
+        // Show login form
+        showLogin.addEventListener('click', (e) => {
+            e.preventDefault();
+            navTabs.forEach(t => t.classList.remove('active'));
+            document.querySelector('.nav-tab[data-tab="login"]').classList.add('active');
+            registerForm.classList.remove('active');
+            loginForm.classList.add('active');
+        });
+        
+        showLogin2.addEventListener('click', (e) => {
+            e.preventDefault();
+            navTabs.forEach(t => t.classList.remove('active'));
+            document.querySelector('.nav-tab[data-tab="login"]').classList.add('active');
+            forgotForm.classList.remove('active');
+            loginForm.classList.add('active');
+        });
+        
+        // Login form submission
+        loginFormElement.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            // Find user
+            const user = users.find(u => u.email === email && u.password === password);
+            
+            if (user) {
+                currentUser = user;
+                user.lastLogin = new Date().toISOString();
+                authSection.style.display = 'none';
+                homePage.classList.add('active');
+                
+                // Hide admin features for non-admin users
+                if (user.role !== 'admin') {
+                    adminFeatureCard.style.display = 'none';
+                } else {
+                    adminFeatureCard.style.display = 'block';
+                }
+                
+                showAlert('success', 'Login successful! Welcome back, ' + user.name + '.');
+                
+                // Start session timer
+                startSessionTimer();
+                
+                // Update current time every second
+                updateCurrentTime();
+                setInterval(updateCurrentTime, 1000);
+            } else {
+                showAlert('error', 'Invalid credentials. Please try again.');
+            }
+        });
+        
+        // Registration form submission
+        registerFormElement.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('regName').value;
+            const email = document.getElementById('regEmail').value;
+            const phone = document.getElementById('regPhone').value;
+            const regNumber = document.getElementById('regRegNumber').value;
+            const password = document.getElementById('regPassword').value;
+            const confirmPassword = document.getElementById('regConfirmPassword').value;
+            
+            // Simple validation
+            if (password !== confirmPassword) {
+                showAlert('error', 'Passwords do not match.');
+                return;
+            }
+            
+            if (password.length < 8) {
+                showAlert('error', 'Password must be at least 8 characters.');
+                return;
+            }
+            
+            // Check if user already exists
+            if (users.some(u => u.email === email)) {
+                showAlert('error', 'An account with this email already exists.');
+                return;
+            }
+            
+            // Check if registration number is unique
+            if (users.some(u => u.regNumber === regNumber)) {
+                showAlert('error', 'This registration number is already in use.');
+                return;
+            }
+            
+            // Create new user
+            const newUser = {
+                id: users.length + 1,
+                name: name,
+                email: email,
+                phone: phone,
+                regNumber: regNumber,
+                password: password,
+                role: 'customer',
+                lastLogin: new Date().toISOString(),
+                status: 'active',
+                files: [],
+                printJobs: [],
+                sessions: [],
+                announcements: []
+            };
+            
+            users.push(newUser);
+            showAlert('success', 'Registration successful! You can now login.');
+            
+            // Switch to login tab
+            navTabs.forEach(t => t.classList.remove('active'));
+            document.querySelector('.nav-tab[data-tab="login"]').classList.add('active');
+            registerForm.classList.remove('active');
+            loginForm.classList.add('active');
+            
+            // Clear form
+            registerFormElement.reset();
+        });
+        
+        // Forgot password form submission
+        forgotFormElement.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const email = document.getElementById('forgotEmail').value;
+            const regNumber = document.getElementById('forgotRegNumber').value;
+            
+            // Check if user exists with matching email and registration number
+            const user = users.find(u => u.email === email && u.regNumber === regNumber);
+            
+            if (user) {
+                // Create password reset request
+                const newRequest = {
+                    id: resetRequests.length + 1,
+                    userId: user.id,
+                    userName: user.name,
+                    userReg: user.regNumber,
+                    requestDate: new Date().toISOString(),
+                    status: 'pending'
+                };
+                
+                resetRequests.push(newRequest);
+                
+                // In a real app, we would send a password reset email
+                showAlert('success', 'Password reset request submitted. An admin will process your request shortly.');
+                forgotFormElement.reset();
+            } else {
+                showAlert('error', 'No account found with that email and registration number combination.');
+            }
+        });
+        
+        // Logout
+        logoutBtn.addEventListener('click', () => {
+            endSession();
+        });
+        
+        // Admin logout
+        adminLogoutBtn.addEventListener('click', () => {
+            endSession();
+        });
+        
+        // Customer logout
+        customerLogoutBtn.addEventListener('click', () => {
+            endSession();
+        });
+        
+        // Admin access
+        adminAccessBtn.addEventListener('click', () => {
+            if (currentUser && currentUser.role === 'admin') {
+                homePage.classList.remove('active');
+                adminPanel.classList.add('active');
+                populateUserTable();
+                populateResetRequests();
+                populateAdminAnnouncements();
+                populatePrintJobsTable();
+                updateAdminStats();
+                
+                // Populate specific user dropdown for announcements
+                specificUser.innerHTML = '';
+                users.filter(u => u.role === 'customer').forEach(user => {
+                    const option = document.createElement('option');
+                    option.value = user.id;
+                    option.textContent = `${user.name} (${user.regNumber})`;
+                    specificUser.appendChild(option);
+                });
+            } else {
+                showAlert('error', 'Access denied. Admin privileges required.');
+            }
+        });
+        
+        // Back to home from admin
+        backToHome.addEventListener('click', () => {
+            adminPanel.classList.remove('active');
+            homePage.classList.add('active');
+        });
+        
+        // Customer dashboard button
+        customerDashboardBtn.addEventListener('click', () => {
+            homePage.classList.remove('active');
+            customerDashboard.classList.add('active');
+            loadCustomerDashboard();
+        });
+        
+        // Customer menu navigation
+        dashboardLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            showCustomerPage('dashboard');
+        });
+        
+        announcementsLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            showCustomerPage('announcements');
+        });
+        
+        filesLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            showCustomerPage('files');
+        });
+        
+        printLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            showCustomerPage('print');
+        });
+        
+        sessionsLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            showCustomerPage('sessions');
+        });
+        
+        settingsLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            showCustomerPage('settings');
+        });
+        
+        // Quick actions in customer dashboard
+        quickFileUpload.addEventListener('click', () => {
+            showCustomerPage('files');
+            fileUploadArea.style.display = 'block';
+        });
+        
+        quickPrint.addEventListener('click', () => {
+            showCustomerPage('print');
+            printUploadArea.style.display = 'block';
+        });
+        
+        viewAnnouncements.addEventListener('click', () => {
+            showCustomerPage('announcements');
+        });
+        
+        // File upload functionality
+        uploadFileBtn.addEventListener('click', () => {
+            fileUploadArea.style.display = fileUploadArea.style.display === 'none' ? 'block' : 'none';
+        });
+        
+        browseFilesBtn.addEventListener('click', () => {
+            fileInput.click();
+        });
+        
+        fileInput.addEventListener('change', (e) => {
+            if (fileInput.files.length > 0) {
+                uploadFile(fileInput.files[0], false);
+            }
+        });
+        
+        // Print file upload functionality
+        uploadForPrintBtn.addEventListener('click', () => {
+            printUploadArea.style.display = printUploadArea.style.display === 'none' ? 'block' : 'none';
+        });
+        
+        browsePrintFilesBtn.addEventListener('click', () => {
+            printFileInput.click();
+        });
+        
+        printFileInput.addEventListener('change', (e) => {
+            if (printFileInput.files.length > 0) {
+                uploadFile(printFileInput.files[0], true);
+            }
+        });
+        
+        // Change password toggle
+        changePasswordBtn.addEventListener('click', () => {
+            passwordChangeForm.style.display = passwordChangeForm.style.display === 'none' ? 'block' : 'none';
+        });
+        
+        // Save password
+        savePasswordBtn.addEventListener('click', () => {
+            const currentPass = document.getElementById('currentPassword').value;
+            const newPass = document.getElementById('newPassword').value;
+            const confirmNewPass = document.getElementById('confirmNewPassword').value;
+            
+            if (currentPass !== currentUser.password) {
+                showAlert('error', 'Current password is incorrect.');
+                return;
+            }
+            
+            if (newPass !== confirmNewPass) {
+                showAlert('error', 'New passwords do not match.');
+                return;
+            }
+            
+            if (newPass.length < 8) {
+                showAlert('error', 'Password must be at least 8 characters.');
+                return;
+            }
+            
+            currentUser.password = newPass;
+            showAlert('success', 'Password changed successfully.');
+            document.getElementById('currentPassword').value = '';
+            document.getElementById('newPassword').value = '';
+            document.getElementById('confirmNewPassword').value = '';
+            passwordChangeForm.style.display = 'none';
+        });
+        
+        // Close modals
+        closeModal.forEach(btn => {
+            btn.addEventListener('click', () => {
+                addUserModal.classList.remove('active');
+                resetPasswordModal.classList.remove('active');
+                viewUserModal.classList.remove('active');
+                viewAnnouncementModal.classList.remove('active');
+            });
+        });
+        
+        // Add user button
+        addUserBtn.addEventListener('click', () => {
+            addUserModal.classList.add('active');
+        });
+        
+        // Add user form submission
+        addUserForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('newUserName').value;
+            const email = document.getElementById('newUserEmail').value;
+            const phone = document.getElementById('newUserPhone').value;
+            const regNumber = document.getElementById('newUserRegNumber').value;
+            const role = document.getElementById('newUserRole').value;
+            
+            // Check if registration number is unique
+            if (users.some(u => u.regNumber === regNumber)) {
+                showAlert('error', 'This registration number is already in use.');
+                return;
+            }
+            
+            // Generate a temporary password
+            const tempPassword = generateTempPassword();
+            
+            const newUser = {
+                id: users.length + 1,
+                name: name,
+                email: email,
+                phone: phone,
+                regNumber: regNumber,
+                password: tempPassword,
+                role: role,
+                lastLogin: '',
+                status: 'active',
+                files: [],
+                printJobs: [],
+                sessions: [],
+                announcements: []
+            };
+            
+            users.push(newUser);
+            populateUserTable();
+            addUserModal.classList.remove('active');
+            addUserForm.reset();
+            updateAdminStats();
+            showAlert('success', `User ${name} added successfully. Temporary password: ${tempPassword}`);
+        });
+        
+        // Save settings
+        saveSettingsBtn.addEventListener('click', () => {
+            showAlert('success', 'Security settings saved successfully.');
+        });
+        
+        // Print users list
+        printUsersBtn.addEventListener('click', () => {
+            const printWindow = window.open('', '', 'width=800,height=600');
+            printWindow.document.write(`
+                <html>
+                    <head>
+                        <title>Times Computers - User List</title>
+                        <style>
+                            body { font-family: Arial, sans-serif; margin: 20px; }
+                            h1 { color: #333; text-align: center; }
+                            table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+                            th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+                            th { background-color: #f2f2f2; }
+                            @media print {
+                                @page { size: portrait; margin: 1cm; }
+                                body { margin: 0; }
+                            }
+                        </style>
+                    </head>
+                    <body>
+                        <h1>Times Computers - User List</h1>
+                        <p>Generated on: ${new Date().toLocaleString()}</p>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Reg Number</th>
+                                    <th>Role</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${users.map(user => `
+                                    <tr>
+                                        <td>${user.name}</td>
+                                        <td>${user.email}</td>
+                                        <td>${user.regNumber}</td>
+                                        <td>${user.role}</td>
+                                        <td>${user.status}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </body>
+                </html>
+            `);
+            printWindow.document.close();
+            printWindow.focus();
+            setTimeout(() => {
+                printWindow.print();
+                printWindow.close();
+            }, 500);
+        });
+        
+        // Announcement recipient selection
+        announcementRecipient.addEventListener('change', () => {
+            specificUserGroup.style.display = announcementRecipient.value === 'specific' ? 'block' : 'none';
+        });
+        
+        // Send announcement
+        sendAnnouncementBtn.addEventListener('click', () => {
+            const title = announcementTitle.value;
+            const message = announcementMessage.value;
+            const recipient = announcementRecipient.value;
+            const recipientId = recipient === 'specific' ? parseInt(specificUser.value) : null;
+            
+            if (!title || !message) {
+                showAlert('error', 'Please fill in both title and message.');
+                return;
+            }
+            
+            const newAnnouncement = {
+                id: announcements.length + 1,
+                title: title,
+                content: message,
+                date: new Date().toISOString(),
+                recipient: recipient,
+                recipientId: recipientId
+            };
+            
+            announcements.push(newAnnouncement);
+            
+            // Add to recipient's announcements
+            if (recipient === 'all') {
+                users.forEach(user => {
+                    if (user.role === 'customer') {
+                        user.announcements.push({
+                            id: newAnnouncement.id,
+                            title: title,
+                            content: message,
+                            date: newAnnouncement.date,
+                            read: false
+                        });
+                    }
+                });
+            } else if (recipientId) {
+                const user = users.find(u => u.id === recipientId);
+                if (user) {
+                    user.announcements.push({
+                        id: newAnnouncement.id,
+                        title: title,
+                        content: message,
+                        date: newAnnouncement.date,
+                        read: false
+                    });
+                }
+            }
+            
+            showAlert('success', 'Announcement sent successfully.');
+            announcementTitle.value = '';
+            announcementMessage.value = '';
+            populateAdminAnnouncements();
+            
+            // If current user is customer and announcement is for them, refresh their view
+            if (currentUser && currentUser.role === 'customer' && 
+                (recipient === 'all' || recipientId === currentUser.id)) {
+                loadCustomerAnnouncements();
+            }
+        });
+        
+        // Phishing detection for all links
+        document.addEventListener('click', (e) => {
+            if (e.target.tagName === 'A') {
+                const href = e.target.getAttribute('href');
+                if (href && href !== '#' && !href.startsWith('#')) {
+                    e.preventDefault();
+                    showPhishingWarning(href);
+                }
+            }
+        });
+        
+        // Functions
+        function showAlert(type, message) {
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${type}`;
+            alert.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'times-circle' : 'exclamation-circle'}"></i>
+                ${message}
+            `;
+            
+            alertContainer.appendChild(alert);
+            
+            setTimeout(() => {
+                alert.style.opacity = '0';
+                setTimeout(() => alert.remove(), 500);
+            }, 5000);
+        }
+        
+        function populateUserTable() {
+            userTableBody.innerHTML = '';
+            
+            users.forEach(user => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${user.name}</td>
+                    <td>${user.email}</td>
+                    <td>${user.regNumber}</td>
+                    <td>${user.lastLogin ? new Date(user.lastLogin).toLocaleString() : 'Never'}</td>
+                    <td><span class="status-badge status-${user.status}">${user.status}</span></td>
+                    <td>
+                        <button class="action-btn btn-view" data-user-id="${user.id}">View</button>
+                        <button class="action-btn btn-edit" data-user-id="${user.id}">Edit</button>
+                        <button class="action-btn btn-delete" data-user-id="${user.id}">Delete</button>
+                    </td>
+                `;
+                userTableBody.appendChild(row);
+            });
+            
+            // Add event listeners to action buttons
+            document.querySelectorAll('.btn-view').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const userId = parseInt(e.target.dataset.userId);
+                    const user = users.find(u => u.id === userId);
+                    
+                    if (user) {
+                        viewUserDetails(user);
+                    }
+                });
+            });
+            
+            document.querySelectorAll('.btn-edit').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const userId = parseInt(e.target.dataset.userId);
+                    const user = users.find(u => u.id === userId);
+                    
+                    if (user) {
+                        document.getElementById('resetUserId').value = user.id;
+                        resetPasswordModal.classList.add('active');
+                    }
+                });
+            });
+            
+            document.querySelectorAll('.btn-delete').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const userId = parseInt(e.target.dataset.userId);
+                    const userIndex = users.findIndex(u => u.id === userId);
+                    
+                    if (userIndex !== -1 && confirm(`Are you sure you want to delete ${users[userIndex].name}?`)) {
+                        users.splice(userIndex, 1);
+                        populateUserTable();
+                        updateAdminStats();
+                        showAlert('success', 'User deleted successfully.');
+                    }
+                });
+            });
+        }
+        
+        function viewUserDetails(user) {
+            userDetailsContent.innerHTML = `
+                <div style="margin-bottom: 1.5rem;">
+                    <h4 style="color: var(--neon-blue); margin-bottom: 0.5rem;">User Information</h4>
+                    <p><strong>Name:</strong> ${user.name}</p>
+                    <p><strong>Email:</strong> ${user.email}</p>
+                    <p><strong>Phone:</strong> ${user.phone}</p>
+                    <p><strong>Registration Number:</strong> ${user.regNumber}</p>
+                    <p><strong>Role:</strong> ${user.role}</p>
+                    <p><strong>Status:</strong> <span class="status-badge status-${user.status}">${user.status}</span></p>
+                    <p><strong>Last Login:</strong> ${user.lastLogin ? new Date(user.lastLogin).toLocaleString() : 'Never'}</p>
+                </div>
+                
+                <div style="margin-bottom: 1.5rem;">
+                    <h4 style="color: var(--neon-blue); margin-bottom: 0.5rem;">Statistics</h4>
+                    <p><strong>Files Stored:</strong> ${user.files.length}</p>
+                    <p><strong>Print Jobs:</strong> ${user.printJobs.length}</p>
+                    <p><strong>Sessions:</strong> ${user.sessions.length}</p>
+                    <p><strong>Unread Announcements:</strong> ${user.announcements.filter(a => !a.read).length}</p>
+                </div>
+                
+                <div>
+                    <button class="btn btn-primary" id="resetUserPasswordBtn" data-user-id="${user.id}">
+                        <i class="fas fa-key"></i> Reset Password
+                    </button>
+                </div>
+            `;
+            
+            document.getElementById('resetUserPasswordBtn').addEventListener('click', (e) => {
+                const userId = parseInt(e.target.dataset.userId);
+                const user = users.find(u => u.id === userId);
+                
+                if (user) {
+                    document.getElementById('resetUserId').value = user.id;
+                    viewUserModal.classList.remove('active');
+                    resetPasswordModal.classList.add('active');
+                }
+            });
+            
+            viewUserModal.classList.add('active');
+        }
+        
+        function populateResetRequests() {
+            resetRequestsTable.innerHTML = '';
+            
+            resetRequests.forEach(request => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>REQ-${request.id.toString().padStart(3, '0')}</td>
+                    <td>${request.userName}</td>
+                    <td>${request.userReg}</td>
+                    <td>${new Date(request.requestDate).toLocaleDateString()}</td>
+                    <td><span class="status-badge ${request.status === 'pending' ? 'status-active' : 'status-inactive'}">${request.status}</span></td>
+                    <td>
+                        ${request.status === 'pending' ? 
+                            `<button class="action-btn btn-edit" data-request-id="${request.id}">Process</button>` : 
+                            'Completed'}
+                    </td>
+                `;
+                resetRequestsTable.appendChild(row);
+            });
+            
+            // Add event listeners to process buttons
+            document.querySelectorAll('#resetRequestsTable .btn-edit').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const requestId = parseInt(e.target.dataset.requestId);
+                    const request = resetRequests.find(r => r.id === requestId);
+                    
+                    if (request) {
+                        const user = users.find(u => u.id === request.userId);
+                        if (user) {
+                            document.getElementById('resetUserId').value = user.id;
+                            resetPasswordModal.classList.add('active');
+                        }
+                    }
+                });
+            });
+        }
+        
+        function populateAdminAnnouncements() {
+            adminAnnouncementsList.innerHTML = '';
+            
+            // Show latest 5 announcements
+            const recentAnnouncements = [...announcements]
+                .sort((a, b) => new Date(b.date) - new Date(a.date))
+                .slice(0, 5);
+            
+            recentAnnouncements.forEach(announcement => {
+                const announcementElement = document.createElement('div');
+                announcementElement.className = 'announcement-card';
+                announcementElement.innerHTML = `
+                    <div class="announcement-title">${announcement.title}</div>
+                    <div class="announcement-date">${new Date(announcement.date).toLocaleString()}</div>
+                    <p style="margin-bottom: 0.5rem;">${announcement.content.substring(0, 100)}${announcement.content.length > 100 ? '...' : ''}</p>
+                    <div style="font-size: 0.8rem; color: var(--text-muted);">
+                        Sent to: ${announcement.recipient === 'all' ? 'All Users' : 
+                            `Specific User (${users.find(u => u.id === announcement.recipientId)?.name || 'Unknown'})`}
+                    </div>
+                    <button class="btn btn-secondary" style="margin-top: 0.5rem; padding: 5px 10px; font-size: 0.8rem;" 
+                        data-announcement-id="${announcement.id}">
+                        View Details
+                    </button>
+                `;
+                
+                adminAnnouncementsList.appendChild(announcementElement);
+                
+                // Add event listener to view details button
+                announcementElement.querySelector('button').addEventListener('click', (e) => {
+                    const announcementId = parseInt(e.target.dataset.announcementId);
+                    const announcement = announcements.find(a => a.id === announcementId);
+                    
+                    if (announcement) {
+                        viewAnnouncementDetails(announcement);
+                    }
+                });
+            });
+        }
+        
+        function viewAnnouncementDetails(announcement) {
+            announcementModalTitle.textContent = announcement.title;
+            announcementModalContent.innerHTML = `
+                <div style="margin-bottom: 1rem;">
+                    <p><strong>Date:</strong> ${new Date(announcement.date).toLocaleString()}</p>
+                    <p><strong>Sent to:</strong> ${announcement.recipient === 'all' ? 'All Users' : 
+                        `Specific User (${users.find(u => u.id === announcement.recipientId)?.name || 'Unknown'})`}</p>
+                </div>
+                <div style="margin-bottom: 1rem;">
+                    <p>${announcement.content}</p>
+                </div>
+            `;
+            
+            viewAnnouncementModal.classList.add('active');
+        }
+        
+        function populatePrintJobsTable() {
+            printJobsTable.innerHTML = '';
+            
+            allPrintJobs.forEach(job => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>PRINT-${job.id.toString().padStart(3, '0')}</td>
+                    <td>${job.userName}</td>
+                    <td>${job.fileName}</td>
+                    <td>${job.copies}</td>
+                    <td><span class="status-badge ${job.status === 'completed' ? 'status-active' : 'status-inactive'}">${job.status}</span></td>
+                    <td>
+                        <button class="action-btn btn-edit" data-job-id="${job.id}" data-job-action="complete">
+                            ${job.status === 'pending' ? 'Mark Complete' : 'Completed'}
+                        </button>
+                        <button class="action-btn btn-delete" data-job-id="${job.id}">Delete</button>
+                    </td>
+                `;
+                printJobsTable.appendChild(row);
+            });
+            
+            // Add event listeners to action buttons
+            document.querySelectorAll('[data-job-action="complete"]').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const jobId = parseInt(e.target.dataset.jobId);
+                    const job = allPrintJobs.find(j => j.id === jobId);
+                    
+                    if (job && job.status === 'pending') {
+                        job.status = 'completed';
+                        populatePrintJobsTable();
+                        updateAdminStats();
+                        showAlert('success', 'Print job marked as completed.');
+                        
+                        // Update user's print job status
+                        const user = users.find(u => u.id === job.userId);
+                        if (user) {
+                            const userJob = user.printJobs.find(j => j.id === jobId);
+                            if (userJob) {
+                                userJob.status = 'completed';
+                            }
+                        }
+                    }
+                });
+            });
+            
+            document.querySelectorAll('.btn-delete[data-job-id]').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const jobId = parseInt(e.target.dataset.jobId);
+                    const jobIndex = allPrintJobs.findIndex(j => j.id === jobId);
+                    
+                    if (jobIndex !== -1 && confirm(`Are you sure you want to delete print job ${jobId}?`)) {
+                        allPrintJobs.splice(jobIndex, 1);
+                        populatePrintJobsTable();
+                        updateAdminStats();
+                        showAlert('success', 'Print job deleted successfully.');
+                    }
+                });
+            });
+        }
+        
+        function updateAdminStats() {
+            totalUsers.textContent = users.length;
+            activeSessions.textContent = users.filter(u => u.status === 'active').length;
+            pendingPrints.textContent = allPrintJobs.filter(j => j.status === 'pending').length;
+            
+            // Calculate total storage used
+            let totalStorage = 0;
+            users.forEach(user => {
+                user.files.forEach(file => {
+                    const size = parseFloat(file.size);
+                    if (!isNaN(size)) {
+                        totalStorage += size;
+                    }
+                });
+            });
+            storageUsed.textContent = `${totalStorage.toFixed(1)}MB`;
+        }
+        
+        function generateTempPassword() {
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*';
+            let password = '';
+            for (let i = 0; i < 10; i++) {
+                password += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return password;
+        }
+        
+        function showPhishingWarning(url) {
+            phishingWarning.querySelector('p').innerHTML = `
+                This link (<strong>${url}</strong>) appears suspicious. 
+                Please verify the URL before proceeding.
+                <div style="margin-top: 10px;">
+                    <button class="btn btn-secondary" id="proceedAnyway" style="padding: 5px 10px; font-size: 0.8rem;">Proceed anyway</button>
+                </div>
+            `;
+            
+            phishingWarning.classList.add('active');
+            
+            document.getElementById('proceedAnyway').addEventListener('click', () => {
+                phishingWarning.classList.remove('active');
+                window.open(url, '_blank');
+            });
+        }
+        
+        // Reset password form submission
+        resetPasswordForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const userId = parseInt(document.getElementById('resetUserId').value);
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmNewPassword = document.getElementById('confirmNewPassword').value;
+            
+            if (newPassword !== confirmNewPassword) {
+                showAlert('error', 'Passwords do not match.');
+                return;
+            }
+            
+            if (newPassword.length < 8) {
+                showAlert('error', 'Password must be at least 8 characters.');
+                return;
+            }
+            
+            const userIndex = users.findIndex(u => u.id === userId);
+            if (userIndex !== -1) {
+                users[userIndex].password = newPassword;
+                
+                // Update reset request status if this was from a request
+                const requestIndex = resetRequests.findIndex(r => r.userId === userId && r.status === 'pending');
+                if (requestIndex !== -1) {
+                    resetRequests[requestIndex].status = 'completed';
+                }
+                
+                resetPasswordModal.classList.remove('active');
+                resetPasswordForm.reset();
+                populateResetRequests();
+                showAlert('success', 'Password reset successfully.');
+            }
+        });
+        
+        // Customer dashboard functions
+        function loadCustomerDashboard() {
+            if (!currentUser) return;
+            
+            // Update profile info
+            customerName.textContent = currentUser.name;
+            customerEmail.textContent = currentUser.email;
+            customerRegNumber.textContent = currentUser.regNumber;
+            customerProfilePic.textContent = currentUser.name.charAt(0).toUpperCase();
+            
+            // Load current page
+            showCustomerPage(currentPage);
+        }
+        
+        function showCustomerPage(page) {
+            currentPage = page;
+            
+            // Hide all content sections
+            dashboardContent.style.display = 'none';
+            announcementsContent.style.display = 'none';
+            filesContent.style.display = 'none';
+            printContent.style.display = 'none';
+            sessionsContent.style.display = 'none';
+            settingsContent.style.display = 'none';
+            
+            // Deactivate all menu items
+            document.querySelectorAll('.customer-menu a').forEach(link => {
+                link.classList.remove('active');
+            });
+            
+            // Show selected content and activate menu item
+            switch (page) {
+                case 'dashboard':
+                    dashboardContent.style.display = 'block';
+                    dashboardLink.classList.add('active');
+                    loadCustomerDashboardContent();
+                    break;
+                case 'announcements':
+                    announcementsContent.style.display = 'block';
+                    announcementsLink.classList.add('active');
+                    loadCustomerAnnouncements();
+                    break;
+                case 'files':
+                    filesContent.style.display = 'block';
+                    filesLink.classList.add('active');
+                    loadCustomerFiles();
+                    break;
+                case 'print':
+                    printContent.style.display = 'block';
+                    printLink.classList.add('active');
+                    loadCustomerPrintJobs();
+                    break;
+                case 'sessions':
+                    sessionsContent.style.display = 'block';
+                    sessionsLink.classList.add('active');
+                    loadCustomerSessions();
+                    break;
+                case 'settings':
+                    settingsContent.style.display = 'block';
+                    settingsLink.classList.add('active');
+                    loadCustomerSettings();
+                    break;
+            }
+        }
+        
+        function loadCustomerDashboardContent() {
+            // Update current time
+            updateCurrentTime();
+            
+            // Load recent announcements
+            loadCustomerAnnouncements(true);
+        }
+        
+        function loadCustomerAnnouncements(onlyRecent = false) {
+            if (onlyRecent) {
+                recentAnnouncements.innerHTML = '';
+                
+                // Show only unread or recent announcements
+                const announcementsToShow = currentUser.announcements
+                    .filter(a => !a.read)
+                    .sort((a, b) => new Date(b.date) - new Date(a.date))
+                    .slice(0, 3);
+                
+                if (announcementsToShow.length === 0) {
+                    recentAnnouncements.innerHTML = '<p>No recent announcements.</p>';
+                    return;
+                }
+                
+                announcementsToShow.forEach(announcement => {
+                    const announcementElement = document.createElement('div');
+                    announcementElement.className = 'announcement-card';
+                    announcementElement.innerHTML = `
+                        <div class="announcement-title">${announcement.title}</div>
+                        <div class="announcement-date">${new Date(announcement.date).toLocaleString()}</div>
+                        <p>${announcement.content.substring(0, 100)}${announcement.content.length > 100 ? '...' : ''}</p>
+                        <button class="btn btn-secondary" style="margin-top: 0.5rem; padding: 5px 10px; font-size: 0.8rem;" 
+                            data-announcement-id="${announcement.id}">
+                            View Details
+                        </button>
+                    `;
+                    
+                    recentAnnouncements.appendChild(announcementElement);
+                    
+                    // Add event listener to view details button
+                    announcementElement.querySelector('button').addEventListener('click', (e) => {
+                        const announcementId = parseInt(e.target.dataset.announcementId);
+                        const announcement = currentUser.announcements.find(a => a.id === announcementId);
+                        
+                        if (announcement) {
+                            // Mark as read
+                            announcement.read = true;
+                            
+                            // Show full announcement
+                            announcementModalTitle.textContent = announcement.title;
+                            announcementModalContent.innerHTML = `
+                                <div style="margin-bottom: 1rem;">
+                                    <p><strong>Date:</strong> ${new Date(announcement.date).toLocaleString()}</p>
+                                </div>
+                                <div style="margin-bottom: 1rem;">
+                                    <p>${announcement.content}</p>
+                                </div>
+                            `;
+                            
+                            viewAnnouncementModal.classList.add('active');
+                            
+                            // Refresh announcements list
+                            loadCustomerAnnouncements(onlyRecent);
+                        }
+                    });
+                });
+            } else {
+                allAnnouncements.innerHTML = '';
+                
+                if (currentUser.announcements.length === 0) {
+                    allAnnouncements.innerHTML = '<p>No announcements found.</p>';
+                    return;
+                }
+                
+                currentUser.announcements
+                    .sort((a, b) => new Date(b.date) - new Date(a.date))
+                    .forEach(announcement => {
+                        const announcementElement = document.createElement('div');
+                        announcementElement.className = 'announcement-card';
+                        announcementElement.innerHTML = `
+                            <div class="announcement-title">${announcement.title} ${announcement.read ? '' : '<span style="color: red;">(New)</span>'}</div>
+                            <div class="announcement-date">${new Date(announcement.date).toLocaleString()}</div>
+                            <p>${announcement.content.substring(0, 100)}${announcement.content.length > 100 ? '...' : ''}</p>
+                            <button class="btn btn-secondary" style="margin-top: 0.5rem; padding: 5px 10px; font-size: 0.8rem;" 
+                                data-announcement-id="${announcement.id}">
+                                View Details
+                            </button>
+                        `;
+                        
+                        allAnnouncements.appendChild(announcementElement);
+                        
+                        // Add event listener to view details button
+                        announcementElement.querySelector('button').addEventListener('click', (e) => {
+                            const announcementId = parseInt(e.target.dataset.announcementId);
+                            const announcement = currentUser.announcements.find(a => a.id === announcementId);
+                            
+                            if (announcement) {
+                                // Mark as read
+                                announcement.read = true;
+                                
+                                // Show full announcement
+                                announcementModalTitle.textContent = announcement.title;
+                                announcementModalContent.innerHTML = `
+                                    <div style="margin-bottom: 1rem;">
+                                        <p><strong>Date:</strong> ${new Date(announcement.date).toLocaleString()}</p>
+                                    </div>
+                                    <div style="margin-bottom: 1rem;">
+                                        <p>${announcement.content}</p>
+                                    </div>
+                                `;
+                                
+                                viewAnnouncementModal.classList.add('active');
+                                
+                                // Refresh announcements list
+                                loadCustomerAnnouncements(onlyRecent);
+                            }
+                        });
+                    });
+            }
+        }
+        
+        function loadCustomerFiles() {
+            filesList.innerHTML = '';
+            fileUploadArea.style.display = 'none';
+            
+            if (currentUser.files.length === 0) {
+                filesList.innerHTML = '<p>No files found. Upload your first file using the button above.</p>';
+                return;
+            }
+            
+            currentUser.files.forEach(file => {
+                const fileElement = document.createElement('div');
+                fileElement.className = 'file-card';
+                fileElement.innerHTML = `
+                    <div class="file-info">
+                        <div class="file-icon">
+                            <i class="fas fa-file-${file.type === 'pdf' ? 'pdf' : file.type === 'image' ? 'image' : 'alt'}"></i>
+                        </div>
+                        <div>
+                            <div>${file.name}</div>
+                            <div style="font-size: 0.8rem; color: var(--text-muted);">${file.size} • ${new Date(file.date).toLocaleDateString()}</div>
+                        </div>
+                    </div>
+                    <div class="file-actions">
+                        <button class="btn btn-secondary" data-file-id="${file.id}" data-file-action="download">
+                            <i class="fas fa-download"></i>
+                        </button>
+                        <button class="btn btn-danger" data-file-id="${file.id}" data-file-action="delete">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                `;
+                
+                filesList.appendChild(fileElement);
+                
+                // Add event listeners to action buttons
+                fileElement.querySelector('[data-file-action="download"]').addEventListener('click', (e) => {
+                    const fileId = parseInt(e.target.closest('button').dataset.fileId);
+                    const file = currentUser.files.find(f => f.id === fileId);
+                    
+                    if (file) {
+                        showAlert('success', `Downloading ${file.name}...`);
+                        // In a real app, this would initiate a download
+                    }
+                });
+                
+                fileElement.querySelector('[data-file-action="delete"]').addEventListener('click', (e) => {
+                    const fileId = parseInt(e.target.closest('button').dataset.fileId);
+                    const fileIndex = currentUser.files.findIndex(f => f.id === fileId);
+                    
+                    if (fileIndex !== -1 && confirm(`Are you sure you want to delete ${currentUser.files[fileIndex].name}?`)) {
+                        currentUser.files.splice(fileIndex, 1);
+                        loadCustomerFiles();
+                        showAlert('success', 'File deleted successfully.');
+                        updateAdminStats();
+                    }
+                });
+            });
+        }
+        
+        function loadCustomerPrintJobs() {
+            printJobsList.innerHTML = '';
+            printUploadArea.style.display = 'none';
+            
+            if (currentUser.printJobs.length === 0) {
+                printJobsList.innerHTML = '<p>No print jobs found. Upload your first file for printing using the button above.</p>';
+                return;
+            }
+            
+            currentUser.printJobs.forEach(job => {
+                const jobElement = document.createElement('div');
+                jobElement.className = 'file-card';
+                jobElement.innerHTML = `
+                    <div class="file-info">
+                        <div class="file-icon">
+                            <i class="fas fa-file-${job.fileName.endsWith('.pdf') ? 'pdf' : job.fileName.endsWith('.jpg') || job.fileName.endsWith('.png') ? 'image' : 'alt'}"></i>
+                        </div>
+                        <div>
+                            <div>${job.fileName}</div>
+                            <div style="font-size: 0.8rem; color: var(--text-muted);">
+                                ${job.copies} copy/copies • ${new Date(job.date).toLocaleDateString()} • 
+                                Status: <span class="status-badge ${job.status === 'completed' ? 'status-active' : 'status-inactive'}">${job.status}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="file-actions">
+                        ${job.status === 'completed' ? `
+                            <button class="btn btn-secondary" data-job-id="${job.id}" data-job-action="collect">
+                                <i class="fas fa-check"></i> Collected
+                            </button>
+                        ` : ''}
+                        <button class="btn btn-danger" data-job-id="${job.id}" data-job-action="cancel">
+                            <i class="fas fa-times"></i> Cancel
+                        </button>
+                    </div>
+                `;
+                
+                printJobsList.appendChild(jobElement);
+                
+                // Add event listeners to action buttons
+                if (job.status === 'completed') {
+                    jobElement.querySelector('[data-job-action="collect"]').addEventListener('click', (e) => {
+                        const jobId = parseInt(e.target.closest('button').dataset.jobId);
+                        const jobIndex = currentUser.printJobs.findIndex(j => j.id === jobId);
+                        
+                        if (jobIndex !== -1) {
+                            currentUser.printJobs.splice(jobIndex, 1);
+                            
+                            // Also remove from allPrintJobs
+                            const allJobIndex = allPrintJobs.findIndex(j => j.id === jobId);
+                            if (allJobIndex !== -1) {
+                                allPrintJobs.splice(allJobIndex, 1);
+                            }
+                            
+                            loadCustomerPrintJobs();
+                            updateAdminStats();
+                            showAlert('success', 'Print job marked as collected and removed from your list.');
+                        }
+                    });
+                }
+                
+                jobElement.querySelector('[data-job-action="cancel"]').addEventListener('click', (e) => {
+                    const jobId = parseInt(e.target.closest('button').dataset.jobId);
+                    const jobIndex = currentUser.printJobs.findIndex(j => j.id === jobId);
+                    
+                    if (jobIndex !== -1 && confirm(`Are you sure you want to cancel this print job?`)) {
+                        currentUser.printJobs.splice(jobIndex, 1);
+                        
+                        // Also remove from allPrintJobs
+                        const allJobIndex = allPrintJobs.findIndex(j => j.id === jobId);
+                        if (allJobIndex !== -1) {
+                            allPrintJobs.splice(allJobIndex, 1);
+                        }
+                        
+                        loadCustomerPrintJobs();
+                        updateAdminStats();
+                        showAlert('success', 'Print job cancelled successfully.');
+                    }
+                });
+            });
+        }
+        
+        function loadCustomerSessions() {
+            sessionsList.innerHTML = '';
+            
+            if (currentUser.sessions.length === 0) {
+                sessionsList.innerHTML = '<p>No session history found.</p>';
+                return;
+            }
+            
+            currentUser.sessions
+                .sort((a, b) => new Date(b.startTime) - new Date(a.startTime))
+                .forEach(session => {
+                    const sessionElement = document.createElement('div');
+                    sessionElement.className = 'session-card';
+                    sessionElement.innerHTML = `
+                        <div class="session-header">
+                            <div class="session-title">Session #${session.id}</div>
+                            <div class="session-duration">${session.duration}</div>
+                        </div>
+                        <div class="session-details">
+                            <div><strong>Start:</strong> ${new Date(session.startTime).toLocaleString()}</div>
+                            <div><strong>End:</strong> ${new Date(session.endTime).toLocaleString()}</div>
+                        </div>
+                    `;
+                    
+                    sessionsList.appendChild(sessionElement);
+                });
+        }
+        
+        function loadCustomerSettings() {
+            document.getElementById('settingsName').value = currentUser.name;
+            document.getElementById('settingsEmail').value = currentUser.email;
+            document.getElementById('settingsPhone').value = currentUser.phone;
+            document.getElementById('settingsRegNumber').value = currentUser.regNumber;
+            passwordChangeForm.style.display = 'none';
+        }
+        
+        function uploadFile(file, isForPrint) {
+            if (!file) return;
+            
+            // Simulate file upload progress
+            if (isForPrint) {
+                printUploadProgress.style.display = 'block';
+                printUploadStatus.textContent = 'Uploading...';
+                
+                let progress = 0;
+                const interval = setInterval(() => {
+                    progress += 10;
+                    printUploadProgress.querySelector('progress').value = progress;
+                    printUploadStatus.textContent = `Uploading... ${progress}%`;
+                    
+                    if (progress >= 100) {
+                        clearInterval(interval);
+                        printUploadStatus.textContent = 'Upload complete!';
+                        
+                        // Create print job
+                        const newJob = {
+                            id: allPrintJobs.length + 1,
+                            userId: currentUser.id,
+                            userName: currentUser.name,
+                            fileId: currentUser.files.length + 1,
+                            fileName: file.name,
+                            copies: parseInt(printCopies.value) || 1,
+                            status: 'pending',
+                            date: new Date().toISOString()
+                        };
+                        
+                        allPrintJobs.push(newJob);
+                        currentUser.printJobs.push({
+                            id: newJob.id,
+                            fileId: newJob.fileId,
+                            fileName: newJob.fileName,
+                            copies: newJob.copies,
+                            status: newJob.status,
+                            date: newJob.date
+                        });
+                        
+                        // Also add to files if not already there
+                        const fileExists = currentUser.files.some(f => f.name === file.name);
+                        if (!fileExists) {
+                            currentUser.files.push({
+                                id: newJob.fileId,
+                                name: file.name,
+                                size: `${(file.size / 1024 / 1024).toFixed(1)}MB`,
+                                date: new Date().toISOString(),
+                                type: file.name.endsWith('.pdf') ? 'pdf' : 
+                                      (file.name.endsWith('.jpg') || file.name.endsWith('.png')) ? 'image' : 'document'
+                            });
+                        }
+                        
+                        setTimeout(() => {
+                            printUploadProgress.style.display = 'none';
+                            printUploadArea.style.display = 'none';
+                            printFileInput.value = '';
+                            loadCustomerPrintJobs();
+                            updateAdminStats();
+                            showAlert('success', 'File uploaded for printing successfully.');
+                        }, 1000);
+                    }
+                }, 200);
+            } else {
+                uploadProgress.style.display = 'block';
+                uploadStatus.textContent = 'Uploading...';
+                
+                let progress = 0;
+                const interval = setInterval(() => {
+                    progress += 10;
+                    uploadProgress.querySelector('progress').value = progress;
+                    uploadStatus.textContent = `Uploading... ${progress}%`;
+                    
+                    if (progress >= 100) {
+                        clearInterval(interval);
+                        uploadStatus.textContent = 'Upload complete!';
+                        
+                        // Add to user's files
+                        currentUser.files.push({
+                            id: currentUser.files.length + 1,
+                            name: file.name,
+                            size: `${(file.size / 1024 / 1024).toFixed(1)}MB`,
+                            date: new Date().toISOString(),
+                            type: file.name.endsWith('.pdf') ? 'pdf' : 
+                                  (file.name.endsWith('.jpg') || file.name.endsWith('.png')) ? 'image' : 'document'
+                        });
+                        
+                        setTimeout(() => {
+                            uploadProgress.style.display = 'none';
+                            fileUploadArea.style.display = 'none';
+                            fileInput.value = '';
+                            loadCustomerFiles();
+                            updateAdminStats();
+                            showAlert('success', 'File uploaded successfully.');
+                        }, 1000);
+                    }
+                }, 200);
+            }
+        }
+        
+        function updateCurrentTime() {
+            if (currentTime) {
+                currentTime.textContent = new Date().toLocaleString();
+            }
+        }
+        
+        function startSessionTimer() {
+            // In a real app, this would track the user's active session
+            console.log('Session started for user:', currentUser.name);
+        }
+        
+        function endSession() {
+            // Record session end
+            if (currentUser) {
+                currentUser.sessions.push({
+                    id: currentUser.sessions.length + 1,
+                    startTime: currentUser.lastLogin,
+                    endTime: new Date().toISOString(),
+                    duration: `${Math.floor((new Date() - new Date(currentUser.lastLogin)) / 60000)} min`
+                });
+                
+                console.log('Session ended for user:', currentUser.name);
+            }
+            
+            // Reset UI
+            currentUser = null;
+            homePage.classList.remove('active');
+            adminPanel.classList.remove('active');
+            customerDashboard.classList.remove('active');
+            authSection.style.display = 'block';
+            loginForm.classList.add('active');
+            navTabs.forEach(t => t.classList.remove('active'));
+            document.querySelector('.nav-tab[data-tab="login"]').classList.add('active');
+            
+            // Clear forms
+            loginFormElement.reset();
+            registerFormElement.reset();
+            forgotFormElement.reset();
+            
+            showAlert('success', 'You have been logged out successfully.');
+        }
+        
+        // Initialize
+        document.getElementById('loginEmail').value = 'admin@timescomputers.com';
+        document.getElementById('loginPassword').value = 'Admin@123';
+    </script>
+</body>
+</html>
